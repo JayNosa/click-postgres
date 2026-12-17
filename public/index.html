@@ -1,3391 +1,436 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ICT Quiz</title>
-
-<style>
-body{
-    font-family:Arial,sans-serif;
-    max-width:900px;
-    margin:auto;
-    padding:20px;
-    background:#f5f5f5;
-}
-
-.question{
-    background:#fff;
-    padding:15px;
-    margin-bottom:15px;
-    border-radius:8px;
-    box-shadow:0 0 5px rgba(0,0,0,.1);
-}
-
-button{
-    padding:12px 20px;
-    font-size:18px;
-    cursor:pointer;
-    margin-top:20px;
-}
-
-.timer-container{
-    position:sticky;
-    top:10px;
-    display:flex;
-    justify-content:flex-end;
-    background:white;
-    padding:10px;
-    z-index:1000;
-}
-
-#timer{
-    font-size:24px;
-    color:red;
-    border:2px solid red;
-    padding:10px 20px;
-    border-radius:10px;
-    font-weight:bold;
-}
-
-.correct{
-    background:#ccffcc;
-    color:green;
-    font-weight:bold;
-}
-
-.wrong{
-    background:#ffcccc;
-    color:red;
-    font-weight:bold;
-}
-
-#result{
-    margin-top:20px;
-    font-size:22px;
-    font-weight:bold;
-}
-</style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handwriting Mastery Studio</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Sacramento&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            cursive: ['Dancing Script', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .studio-card {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05),
+        0 1px 4px -1px rgba(15, 23, 42, 0.03);
+    }
+  </style>
 </head>
-<body>
-
-<h2>ICT Quiz Examination</h2>
-
-<label><b>Student Name</b></label><br>
-<input type="text" id="studentName" style="width:100%;padding:10px;"><br><br>
-
-<label><b>Class</b></label><br>
-<input type="text" id="studentClass" style="width:100%;padding:10px;"><br><br>
-
-<div class="timer-container">
-<div id="timer">30:00</div>
-</div>
-
-<div id="quiz"></div>
-
-<button onclick="submitQuiz()">Submit</button>
-
-<div id="result"></div>
-
-<script>
-
-const questions=[
-  {
-    "question": "Which of the following substances is a trace element required by plants?",
-    "options": [
-      "Potassium",
-      "Sodium",
-      "Copper",
-      "Nitrite"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A Secchi disc is used in the determination of:",
-    "options": [
-      "Tides",
-      "Waves",
-      "Current velocity",
-      "Turbidity"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The carrier of hereditary characters in plants and animals is the:",
-    "options": [
-      "Cell",
-      "Nucleus",
-      "Chromosome",
-      "Gene"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following is NOT an enzyme?",
-    "options": [
-      "Pepsin",
-      "Gastrin",
-      "Amylase",
-      "Chymotrypsin"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following is NOT an excretory organ?",
-    "options": [
-      "Lungs",
-      "Kidney",
-      "Leaf",
-      "Large intestine"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Which of the following diseases cannot be controlled by killing its vector?",
-    "options": [
-      "River blindness",
-      "Malaria",
-      "Bilharzia",
-      "Cholera"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A sugar solution was boiled with Fehling's solutions A and B and the colour remained blue. The sugar tested was:",
-    "options": [
-      "Glucose",
-      "Maltose",
-      "Fructose",
-      "Sucrose"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Alkaline pyrogallol was used in an experiment. The experiment was connected with:",
-    "options": [
-      "Excretion",
-      "Germination",
-      "Digestion",
-      "Photosynthesis"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The plumule is best described as:",
-    "options": [
-      "Part of the cotyledon",
-      "Part of the endosperm",
-      "A miniature shoot",
-      "A structure near the micropyle"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A dry indehiscent winged fruit formed from one carpel is known as:",
-    "options": [
-      "Schizocarp",
-      "Caryopsis",
-      "Samara",
-      "Nut"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A gland in the human body secretes two hormones, one of which causes diabetes mellitus when deficient. Which organ produces the hormones?",
-    "options": [
-      "Spleen",
-      "Thyroid gland",
-      "Pancreas",
-      "Adrenal gland"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "One of the following statements is NOT true of viruses.",
-    "options": [
-      "They are microorganisms",
-      "They are smaller than bacteria",
-      "They can be seen with an ordinary light microscope",
-      "They cause diseases such as polio and smallpox"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The digestive enzyme that coagulates proteins in milk is:",
-    "options": [
-      "Rennin",
-      "Ptyalin",
-      "Pepsin",
-      "Trypsin"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Osmic acid produced a black precipitate with a food substance. This indicates the presence of:",
-    "options": [
-      "Proteins",
-      "Fats and oils",
-      "Amino acids",
-      "Starch"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Members of the phylum Protozoa use the contractile vacuole to:",
-    "options": [
-      "Remove excess food",
-      "Aid movement",
-      "Remove excess water",
-      "Carry out digestion"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The main function of the petals of a flower is to:",
-    "options": [
-      "Attract pollinating agents",
-      "Protect the flower while in bud",
-      "Serve as a landing platform for insects",
-      "Protect the inner floral parts from desiccation"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "In one and a half hours, the minute hand of a clock rotates through an angle of:",
-    "options": [
-      "900°",
-      "180°",
-      "540°",
-      "640°"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A group of 14 children scored 35, 35, 26, 26, 29, 29, 12, 25, 25, 25, 25, 17, ... in a reading test. What was the median score?",
-    "options": [
-      "29",
-      "26",
-      "23",
-      "25"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A man sold an article for ₦4,500 and made a profit of 8%. For how much should he have sold it to make a profit of 32%?",
-    "options": [
-      "₦5,180",
-      "₦5,900",
-      "₦5,500",
-      "₦5,800"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Seven pupils of average age 12 years leave a class of 25 pupils whose average age was 13 years. What is the average age of the remaining pupils?",
-    "options": [
-      "13 years",
-      "13 years 5 months",
-      "13½ years",
-      "11 years"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "A school girl spent 1/4 of her pocket money on books and 1/3 on dresses. What fraction of her pocket money remained?",
-    "options": [
-      "5/6",
-      "5/12",
-      "7/12",
-      "1/6"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Each interior angle of a regular polygon is 108°. How many sides does the polygon have?",
-    "options": [
-      "5",
-      "6",
-      "9",
-      "14"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Find the mean correct to two decimal places of the numbers 9, 13, 16, 17, 23 and 24.",
-    "options": [
-      "23.00",
-      "17.00",
-      "16.50",
-      "17.00"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "A boy walked 800 m in 20 minutes. Calculate his average speed in km/h.",
-    "options": [
-      "2.4 km/h",
-      "4.0 km/h",
-      "16 km/h",
-      "24 km/h"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The sides of two cubes are in the ratio 2:5. What is the ratio of their volumes?",
-    "options": [
-      "4:5",
-      "8:15",
-      "8:125",
-      "6:125"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A man bought 220 mangoes at ₦5x. He sold each for 3x kobo and made a gain of ₦8.00. Find the value of x.",
-    "options": [
-      "2",
-      "5",
-      "6",
-      "10"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The main reason why rice cooks faster in a pressure cooker than in an ordinary cooking pot is that:",
-    "options": [
-      "Less heat escapes from the cooker",
-      "The vapour pressure in the cooker is constant",
-      "The boiling point of water in the cooker is raised",
-      "The vapour pressure in the cooker decreases"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "In which of the following media would sound waves travel fastest?",
-    "options": [
-      "Kerosene",
-      "Alcohol",
-      "Iron",
-      "Air"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following phenomena is practical evidence for the continual motion of molecules?",
-    "options": [
-      "Translational motion",
-      "Rotational motion",
-      "Brownian motion",
-      "Oscillatory motion"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following classifications of physical quantities is correct?",
-    "options": [
-      "Electric potential (Vector)",
-      "Momentum (Scalar)",
-      "Gravitational field intensity (Scalar)",
-      "Magnetic flux density (Vector)"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The friction that exists between two layers of liquid in relative motion is called:",
-    "options": [
-      "Capillarity",
-      "Surface tension",
-      "Viscosity",
-      "Cohesion"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following simple machines is a second-class lever?",
-    "options": [
-      "Wheelbarrow",
-      "Crowbar",
-      "Claw hammer",
-      "Seesaw"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which type of motion does a body undergo when acted upon by a couple?",
-    "options": [
-      "Vibrational",
-      "Translational",
-      "Rotational",
-      "Random"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The frequency of a swinging pendulum is:",
-    "options": [
-      "The number of complete oscillations made in one second",
-      "The number of amplitudes made in one second",
-      "The angle through which the bob swings in one second",
-      "The distance covered by the bob in one second"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which of the following physical quantities has the same unit as energy?",
-    "options": [
-      "Power",
-      "Work",
-      "Force",
-      "Momentum"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following methods can be used to separate two miscible liquids with different boiling points?",
-    "options": [
-      "Decantation",
-      "Distillation",
-      "Evaporation",
-      "Filtration"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Pig iron is brittle because it contains:",
-    "options": [
-      "A high percentage of carbon as impurity",
-      "Calcium trioxosilicate (IV)",
-      "Unreacted haematite",
-      "Undecomposed limestone"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which of these metals will not liberate hydrogen from dilute hydrochloric acid?",
-    "options": [
-      "Copper",
-      "Iron",
-      "Magnesium",
-      "Zinc"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Radon is used as a tracer in medical research because it:",
-    "options": [
-      "Is monatomic",
-      "Is radioactive",
-      "Is a noble gas",
-      "Has a complete valence shell"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "In a linear molecule, the bond angle is:",
-    "options": [
-      "90°",
-      "104°",
-      "180°",
-      "120°"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A sodium atom and a sodium ion have the same:",
-    "options": [
-      "Number of neutrons",
-      "Number of electrons",
-      "Electric charge",
-      "Chemical properties"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "An increase in the pressure of a gas results in a decrease in its:",
-    "options": [
-      "Mass",
-      "Vapour density",
-      "Volume",
-      "Temperature"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "An acid is a substance which, in the presence of water, produces:",
-    "options": [
-      "Salts",
-      "Oxygen",
-      "Hydroxonium ions",
-      "Effervescence"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following is a general method of preparing an acid?",
-    "options": [
-      "Direct combination of constituent elements",
-      "Double decomposition involving a salt solution",
-      "Reaction between an acid anhydride and water",
-      "Dissolution of hydroxides followed by neutralization"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following ions migrates to the cathode during electrolysis?",
-    "options": [
-      "Zinc ion",
-      "Chloride ion",
-      "Sulphide ion",
-      "Tetraoxosulphate (VI) ion"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "How many moles of electrons are lost when one mole of iron(II) ions is oxidized to iron(III) ions?",
-    "options": [
-      "5 moles",
-      "4 moles",
-      "1 mole",
-      "3 moles"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The common feature of reactions at the anode is that:",
-    "options": [
-      "Electrons are consumed",
-      "Oxidation is involved",
-      "Ions are reduced",
-      "The electrode dissolves"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Ethene undergoes mainly addition reactions because it is:",
-    "options": [
-      "A gas",
-      "A hydrocarbon",
-      "Unsaturated",
-      "A covalent compound"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The position of equilibrium in a reversible reaction is affected by:",
-    "options": [
-      "Particle size of the reactants",
-      "Change in concentration of the reactants",
-      "Presence of a catalyst",
-      "Change in the size of the reaction vessel"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The reaction between alkanoic acids and alkanols in the presence of a mineral acid is known as:",
-    "options": [
-      "Saponification",
-      "Hydrolysis",
-      "Polymerization",
-      "Esterification"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A fundamental similarity between the nervous and hormonal systems is that both:",
-    "options": [
-      "Involve chemical transmission",
-      "Have widespread effects",
-      "Shed chemicals into the bloodstream",
-      "Evoke rapid response"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The irreversible life process by which new protoplasm is added to increase the size and weight of an organism is called:",
-    "options": [
-      "Anabolism",
-      "Catabolism",
-      "Growth",
-      "Development"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "If an organism obtains its food by means of haustoria, it is said to be:",
-    "options": [
-      "Holophytic",
-      "Heterophytic",
-      "Saprophytic",
-      "Parasitic"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The main waste products formed in plants are:",
-    "options": [
-      "Alkaloids, tannins and resins",
-      "Water, alkaloids and carbon dioxide",
-      "Oxygen, carbon dioxide and alkaloids",
-      "Water, carbon dioxide and oxygen"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "In the mammalian respiratory system, exchange of gases occurs in the:",
-    "options": [
-      "Lungs",
-      "Bronchi",
-      "Bronchioles",
-      "Alveoli"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "If the phloem of a healthy plant is killed by heat treatment, the:",
-    "options": [
-      "Upward movement of mineral salts will cease",
-      "Manufactured food will accumulate in the leaves",
-      "Whole plant will die immediately",
-      "Leaves will become yellow"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "If an animal has a diastema, it would not possess:",
-    "options": [
-      "Incisors",
-      "Canines",
-      "Premolars",
-      "Molars"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The major function of the swim bladder in fishes is:",
-    "options": [
-      "Breathing",
-      "Buoyancy",
-      "Swimming",
-      "Diving"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Insects and millipedes have many features in common except:",
-    "options": [
-      "Jointed appendages",
-      "Compound eyes",
-      "Segmented body",
-      "Exoskeleton"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "What is the function of the trichocyst in Paramecium?",
-    "options": [
-      "Movement",
-      "Defense",
-      "Excretion",
-      "Reproduction"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The sum of the interior angles of a regular polygon is 2520°. How many sides does the polygon have?",
-    "options": [
-      "20",
-      "18",
-      "15",
-      "16"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "If the exterior angles of a quadrilateral are (2y + 8)°, (y + 15)°, (3y − 10)° and 90°, find the value of y.",
-    "options": [
-      "61.43",
-      "50",
-      "60",
-      "51.43"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Calculate the surface area of a sphere of radius 7 cm. (Take π = 22/7).",
-    "options": [
-      "86 cm²",
-      "154 cm²",
-      "616 cm²",
-      "143 cm²"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "If 3log(a) + 5log(a) − 6log(a) = log(64), find the value of a.",
-    "options": [
-      "4",
-      "8",
-      "16",
-      "64"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Okoro is an amateur wrestler.",
-    "options": [
-      "Skillful",
-      "Good",
-      "Professional",
-      "Strong"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The instructions on the examination paper are explicit.",
-    "options": [
-      "Simple",
-      "Ambiguous",
-      "Detailed",
-      "Definite"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The doctor tried to alleviate his patient's pain.",
-    "options": [
-      "Relieve",
-      "Worsen",
-      "Kill",
-      "Cure"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Ojo's response infuriated his wife.",
-    "options": [
-      "Annoyed",
-      "Pleased",
-      "Surprised",
-      "Confused"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He accepted a mundane task without hesitation.",
-    "options": [
-      "Great",
-      "Lowly",
-      "Menial",
-      "Moderate"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "It is a unique opportunity for her to demonstrate the reality of her faith.",
-    "options": [
-      "Strange",
-      "Usual",
-      "Golden",
-      "Unusual"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Her identification with the king is publicly known.",
-    "options": [
-      "Hatred",
-      "Disassociation",
-      "Relationship",
-      "Intimacy"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The economic situation in Nigeria is obviously gloomy.",
-    "options": [
-      "Encouraging",
-      "Moody",
-      "Unknown",
-      "Regrettable"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "One wonders if the situation will improve.",
-    "options": [
-      "Brighten",
-      "Diminish",
-      "Disintegrate",
-      "Worsen"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Language teachers believe that grammar exercises stretch the mind.",
-    "options": [
-      "Expand",
-      "Ruin",
-      "Enrich",
-      "Restrict"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "These two books are identical.",
-    "options": [
-      "Alike",
-      "Similar",
-      "Different",
-      "Equal"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The police ran the criminal to earth.",
-    "options": [
-      "Jailed him",
-      "Knocked him down",
-      "Discovered him",
-      "Buried him"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "If your life is in a turmoil, always take courage.",
-    "options": [
-      "Devastation",
-      "Crisis",
-      "Trial",
-      "Tragedy"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Do you know one of the most astounding events of my life?",
-    "options": [
-      "Special",
-      "Amazing",
-      "Serious",
-      "Outstanding"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Nneka is suffering from the consequences of alienation.",
-    "options": [
-      "Confinement",
-      "Isolation",
-      "Enclosure",
-      "Imprisonment"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The terms of the contract stuck in my throat.",
-    "options": [
-      "Were beyond me",
-      "Were not clear",
-      "Were ambiguous",
-      "Became obsolete"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He was asked to give copious examples to appear convincing.",
-    "options": [
-      "Concrete",
-      "Rigid",
-      "Cogent",
-      "Many"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Some children mimic their teachers.",
-    "options": [
-      "Imitate",
-      "Mime",
-      "Ridicule",
-      "Tease"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "He works long hours collecting trash to eke out a livelihood.",
-    "options": [
-      "Try a living",
-      "Struggle for a living",
-      "Make a living",
-      "Carve out a living"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Everybody complained of a lean harvest last year.",
-    "options": [
-      "Surplus",
-      "Abundant",
-      "Poor",
-      "Thin"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "He is modest in his demands.",
-    "options": [
-      "Honest",
-      "Bogus",
-      "Extravagant",
-      "Humble"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The patient disregarded the advice of the doctor.",
-    "options": [
-      "Ignored",
-      "Disobeyed",
-      "Questioned",
-      "Respected"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The newly elected leader has pledged to ensure a better life for the citizens.",
-    "options": [
-      "Vowed",
-      "Agreed",
-      "Undertaken",
-      "Undertaking"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Statesmen are revered for their objectivity.",
-    "options": [
-      "Referred",
-      "Respected",
-      "Remembered",
-      "Rejected"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He has been advised to keep his head notwithstanding the confusion.",
-    "options": [
-      "Avoid being beaten or insulted",
-      "Keep calm",
-      "Save his head",
-      "Prevent being beheaded"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Tunde always puts his shoulder to the wheel.",
-    "options": [
-      "Sits with his shoulder straight while driving",
-      "Works energetically at whatever he undertakes",
-      "Performs assigned tasks grudgingly",
-      "Holds the steering wheel firmly while driving"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He reneged on the agreement between him and his employees.",
-    "options": [
-      "Kept it",
-      "Failed to keep it",
-      "Failed to approve it",
-      "Failed to sign it"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He is credulous.",
-    "options": [
-      "Credible",
-      "Creditable",
-      "Gullible",
-      "Fallible"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The company has gone under.",
-    "options": [
-      "Suffered some losses",
-      "Broken up",
-      "Become broke",
-      "Become bankrupt"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Many people believe that nuclear power will solve our energy problems. This has not been proved to be true. ______",
-    "options": [
-      "Indeed",
-      "But",
-      "However",
-      "On the contrary"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "______ signpost words are useful to readers.",
-    "options": [
-      "Conclusively",
-      "To conclude",
-      "In conclusion",
-      "The conclusion"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Every programming language and software package ______ limitations.",
-    "options": [
-      "Have its",
-      "Have their",
-      "Has its",
-      "Has their"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A programme of good exercise may help a person fight ______ cold.",
-    "options": [
-      "Out",
-      "At",
-      "With",
-      "Off"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Baba and ______ participated in the tournament.",
-    "options": [
-      "Him",
-      "His",
-      "He",
-      "He's"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "It was ______ who fought the civil war.",
-    "options": [
-      "They",
-      "Them",
-      "Those",
-      "Theirs"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The physicians have more people in ______ waiting rooms than ______ have ever had.",
-    "options": [
-      "his / he",
-      "their / they",
-      "their / they",
-      "them / they"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Before mechanization, workers ______ water out of fabrics with their hands.",
-    "options": [
-      "Wring",
-      "Wrung",
-      "Wrang",
-      "Wringed"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Four engineers ______ on this system since March.",
-    "options": [
-      "Worked",
-      "Are working",
-      "Had worked",
-      "Have been working"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Having worked all night, the security man ______ a sense of accomplishment.",
-    "options": [
-      "Had felt",
-      "Felt",
-      "Is feeling",
-      "Has felt"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Three quarters of the Physics class ______ dramatically.",
-    "options": [
-      "Improve",
-      "Improves",
-      "Are improving",
-      "Is improving"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A number of students ______ missed the opportunity to re-register their carry-over course.",
-    "options": [
-      "Is",
-      "Has",
-      "Have",
-      "Do"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "It seems to be a well thought ______ scheme.",
-    "options": [
-      "Over",
-      "Out",
-      "Off",
-      "Into"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Edward is prepared for a ______ with his opponent following his defeat last season.",
-    "options": [
-      "Show-off",
-      "Show-down",
-      "Show-out",
-      "Show-up"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Victor refused to be ______ though he has written the same examination three times.",
-    "options": [
-      "Sad",
-      "Placated",
-      "Frustrated",
-      "Indifferent"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "On his ______ of office, the new President announced some drastic measures.",
-    "options": [
-      "Assumption",
-      "Ascension",
-      "Acceptance",
-      "Appointment"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The ______ was filed ______ the Enugu Magistrate Court.",
-    "options": [
-      "Suit / in",
-      "Case / in",
-      "Suit / at",
-      "Case / of"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The plaintiff ______ the court to restrain the defendants from further action.",
-    "options": [
-      "Asked",
-      "Begged",
-      "Demanded of",
-      "Prayed"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "My experience in Lagos last week was ______.",
-    "options": [
-      "Something to write home about",
-      "Nothing to explain at home",
-      "Nothing to write home about",
-      "Something to celebrate about"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "______ him around, I would have informed you.",
-    "options": [
-      "Had I seen",
-      "Have I seen",
-      "Should I see",
-      "If I saw"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Adam is one of the boys who always ______ ghost work.",
-    "options": [
-      "Does",
-      "Would do",
-      "Do",
-      "Done"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The density of 400 cm³ of palm oil was 0.9 g/cm³ before frying. If its density became 0.6 g/cm³ after frying with no loss of oil, what is the new volume?",
-    "options": [
-      "360 cm³",
-      "600 cm³",
-      "240 cm³",
-      "800 cm³"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "If the volume of a given mass of gas at constant pressure is proportional to its absolute temperature, the gas obeys:",
-    "options": [
-      "Hooke's law",
-      "Boyle's law",
-      "Newton's law",
-      "Charles's law"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Two identical vessels contain equal volumes of boiling water. One is blackened while the other is polished. Which statement is correct?",
-    "options": [
-      "The polished vessel cools faster because it is a good radiator.",
-      "The polished vessel cools faster because it absorbs less heat.",
-      "The blackened vessel cools faster because it is a better conductor.",
-      "The blackened vessel cools faster because black surfaces are better radiators."
-    ],
-    "answer": 3
-  },
-  {
-    "question": "When the vapour of a substance is in equilibrium with its liquid, it is said to be:",
-    "options": [
-      "Gaseous",
-      "Diffused",
-      "Saturated",
-      "Unsaturated"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following statements is correct? The magnetized state of an iron bar can be destroyed completely by:",
-    "options": [
-      "Heating the bar to a high temperature",
-      "Breaking the bar",
-      "Connecting opposite poles with a small piece of iron",
-      "Placing the bar inside a strong magnetic field"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "An electric cell has an internal resistance of 2 Ω. A current of 0.5 A flows when a resistor of 5 Ω is connected across it. What is the electromotive force of the cell?",
-    "options": [
-      "5 V",
-      "3.5 V",
-      "2.5 V",
-      "1.0 V"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following is the correct definition of half-life?",
-    "options": [
-      "The time it takes a radioactive material to decay to half of its original quantity",
-      "The average lifetime of a radioactive material",
-      "Half the period required for a radioactive material to decay completely",
-      "Half of the decay constant"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "A concave lens of focal length 20 cm forms an image half the size of the object. The object distance is:",
-    "options": [
-      "100 cm",
-      "100/9 cm",
-      "60 cm",
-      "60/7 cm"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Which of the following is true of atoms?",
-    "options": [
-      "Atoms are indestructible",
-      "All atoms of a pure element are identical",
-      "Atoms of different substances have different weights",
-      "All of the above"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Which statement correctly expresses the law of universal gravitation?",
-    "options": [
-      "The force is proportional to the difference of the masses",
-      "The force is inversely proportional to the square of the distance",
-      "The force is proportional to the product of the masses and inversely proportional to the square of the distance",
-      "The force is directly proportional to the square of the distance"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Zinc oxide is a:",
-    "options": [
-      "Basic oxide",
-      "Acidic oxide",
-      "Amphoteric oxide",
-      "Neutral oxide"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "When sodium chloride and metallic sodium are separately dissolved in water:",
-    "options": [
-      "Both processes are exothermic",
-      "Both processes are endothermic",
-      "The dissolution of metallic sodium is exothermic",
-      "The dissolution of metallic sodium is endothermic"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The oxidation state of chlorine in potassium chlorate (KClO₃) is:",
-    "options": [
-      "+4",
-      "+2",
-      "-3",
-      "+5"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Air is passed through alkaline pyrogallol and then over quicklime. Which gases remain?",
-    "options": [
-      "Nitrogen and carbon dioxide",
-      "Nitrogen and the rare gases",
-      "The rare gases only",
-      "Nitrogen and oxygen"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "When heat is absorbed during a chemical reaction, the reaction is said to be:",
-    "options": [
-      "Thermodynamic",
-      "Exothermic",
-      "Isothermic",
-      "Endothermic"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The nucleus of an atom contains:",
-    "options": [
-      "Protons only",
-      "Neutrons only",
-      "Protons and electrons",
-      "Protons and neutrons"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Hypochlorous acid is used as a bleach because:",
-    "options": [
-      "It is a strong acid",
-      "It yields chlorine readily in pure water",
-      "It is an oxidizing agent",
-      "It is a reducing agent"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The most common type of chemical reaction undergone by alkanes is:",
-    "options": [
-      "Substitution",
-      "Addition",
-      "Condensation",
-      "Polymerization"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "In an acid-base titration involving sodium hydroxide and dilute hydrochloric acid, the acid is usually placed:",
-    "options": [
-      "In the beaker",
-      "In the conical flask",
-      "In the burette",
-      "In the standard flask"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following substances are all made by polymerization?",
-    "options": [
-      "Nylon and soap",
-      "Ethanoic acid, margarine and ethanol",
-      "Nylon and artificial rubber",
-      "Nylon and margarine"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Plants adapted to life in salty marshes are called:",
-    "options": [
-      "Hydrophytes",
-      "Xerophytes",
-      "Halophytes",
-      "Epiphytes"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of these is the terminal portion of the alimentary canal of a mammal?",
-    "options": [
-      "Oesophagus",
-      "Stomach",
-      "Rectum",
-      "Appendix"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "All living organisms:",
-    "options": [
-      "Photosynthesize",
-      "Respire",
-      "Move",
-      "Feed"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which tissue performs the functions of support and water conduction in plants?",
-    "options": [
-      "Parenchyma",
-      "Collenchyma",
-      "Xylem",
-      "Sclerenchyma"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following physical processes cannot be explained by the molecular theory of matter?",
-    "options": [
-      "Evaporation",
-      "Thermal conduction",
-      "Radiation of heat",
-      "Convectional currents in fluids"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A spring balance, which is suspended from the roof of a lift, carries a mass of 1 kg at its free end. If the lift accelerates upwards at 2.5 m/s², determine the reading on the spring balance (g = 10 m/s²).",
-    "options": [
-      "25.0 N",
-      "12.5 N",
-      "7.5 N",
-      "4.0 N"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "An object of weight 10 N immersed in a liquid displaces a quantity of the liquid. If the liquid displaced weighs 6 N, determine the upthrust on the object.",
-    "options": [
-      "20 N",
-      "10 N",
-      "6 N",
-      "4 N"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A block weighing 15 N rests on a flat surface and a horizontal force of 3 N is exerted on it. Determine the frictional force on the block.",
-    "options": [
-      "0.3 N",
-      "0.5 N",
-      "3.0 N",
-      "5.0 N"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The apparent weight of a body fully immersed in water is 32 N and its weight in air is 96 N. Calculate the volume of the body. (Density of water = 1000 kg/m³, g = 10 m/s²).",
-    "options": [
-      "8.9 × 10⁻³ m³",
-      "64 × 10⁻³ m³",
-      "32 × 10⁻³ m³",
-      "30 × 10⁻³ m³"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The resistance of a wire depends on",
-    "options": [
-      "The length of the wire",
-      "The diameter of the wire",
-      "The temperature of the wire",
-      "All of the above"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Which of the following is a correct explanation of the inertia of a body?",
-    "options": [
-      "Reluctance to stop moving",
-      "Ability to overcome the earth's gravity",
-      "Reluctance to start moving and its reluctance to stop moving once it has begun to move",
-      "Readiness to start moving"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A device that converts sound energy into electrical energy is",
-    "options": [
-      "The horn of a motor car",
-      "An A.C. generator",
-      "A microphone",
-      "A loudspeaker"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The main reason why rice cooks faster in a pressure cooker than in a cooking pot is that",
-    "options": [
-      "Less heat escapes from the cooker",
-      "The vapour pressure in the cooker is constant",
-      "The boiling point of water in the cooker is raised",
-      "The vapour pressure in the cooker decreases"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "In which of the following media would sound waves travel faster?",
-    "options": [
-      "Kerosene",
-      "Alcohol",
-      "Iron",
-      "Air"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following phenomena is practical evidence for the continual motion of molecules?",
-    "options": [
-      "Translational motion",
-      "Rotational motion",
-      "Brownian motion",
-      "Oscillatory motion"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following classifications of physical quantities is correct?",
-    "options": [
-      "Electric potential — vector",
-      "Momentum — scalar",
-      "Gravitational field intensity — scalar",
-      "Magnetic flux density — vector"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The friction which exists between two layers of liquid in relative motion is called",
-    "options": [
-      "Capillarity",
-      "Surface tension",
-      "Viscosity",
-      "Cohesion"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following simple machines is a second-class lever?",
-    "options": [
-      "Wheelbarrow",
-      "Crowbar",
-      "Claw hammer",
-      "Seesaw"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which type of motion does a body undergo when acted upon by a couple?",
-    "options": [
-      "Vibrational",
-      "Translational",
-      "Rotational",
-      "Random"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The frequency of a swinging pendulum is the",
-    "options": [
-      "Number of complete oscillations the pendulum makes in one second",
-      "Number of amplitudes the bob makes in one second",
-      "Angle the bob swings through in one second",
-      "Distance the bob covers in one second"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which of the following quantities has the same units as energy?",
-    "options": [
-      "Power",
-      "Work",
-      "Force",
-      "Momentum"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following methods can be used to separate a mixture of two miscible liquids with different boiling points?",
-    "options": [
-      "Decantation",
-      "Distillation",
-      "Evaporation",
-      "Filtration"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Pig-iron is brittle because it contains",
-    "options": [
-      "A high percentage of carbon as impurity",
-      "Calcium trioxosilicate (IV)",
-      "Unreacted haematite",
-      "Undecomposed limestone"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which of these metals will not liberate hydrogen from dilute HCl?",
-    "options": [
-      "Copper",
-      "Iron",
-      "Magnesium",
-      "Zinc"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Radon is used as a tracer in medical research because it",
-    "options": [
-      "Is monatomic",
-      "Is radioactive",
-      "Is a noble gas",
-      "Has a complete valence shell"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "In linear molecules, the bond angle is",
-    "options": [
-      "90°",
-      "104°",
-      "180°",
-      "20°"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A sodium atom and a sodium ion have the same",
-    "options": [
-      "Number of neutrons",
-      "Number of electrons",
-      "Electric charge",
-      "Chemical properties"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "An increase in the pressure of a gas results in a decrease in its",
-    "options": [
-      "Mass",
-      "Vapour density",
-      "Volume",
-      "Temperature"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "An acid is a substance which in the presence of water produces",
-    "options": [
-      "Salts",
-      "Oxygen",
-      "Hydroxonium ions",
-      "Effervescence"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following is a general method of preparing an acid?",
-    "options": [
-      "Direct combination of constituent elements",
-      "Double decomposition involving a salt solution",
-      "Reaction between an anhydride and water",
-      "Dissolution of hydroxides followed by neutralization"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following ions will migrate to the cathode during electrolysis?",
-    "options": [
-      "Zinc ions",
-      "Chloride ions",
-      "Sulphide ions",
-      "Tetraoxosulphate (VI) ions"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "What quantity of electrons, in moles, is lost when one mole of iron(II) ions is oxidized to iron(III) ions?",
-    "options": [
-      "5 moles",
-      "4 moles",
-      "1 mole",
-      "3 moles"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The common feature of reactions at the anode is that",
-    "options": [
-      "Electrons are consumed",
-      "Oxidation is involved",
-      "Ions are reduced",
-      "The electrode dissolves"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Ethane undergoes mainly addition reactions because it is",
-    "options": [
-      "A gas",
-      "A hydrocarbon",
-      "Unsaturated",
-      "A covalent compound"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The position of equilibrium in a reversible reaction is affected by",
-    "options": [
-      "Particle size of the reactants",
-      "Change in concentration of the reactants",
-      "Presence of a catalyst",
-      "Change in size of the reaction vessel"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The reaction between alkanoic acids and alkanols in the presence of a mineral acid is known as",
-    "options": [
-      "Saponification",
-      "Hydrolysis",
-      "Polymerization",
-      "Esterification"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A fundamental similarity between the nervous and hormonal systems is that both",
-    "options": [
-      "Involve chemical transmission",
-      "Have widespread effects",
-      "Shed chemicals into the bloodstream",
-      "Evoke rapid responses"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The irreversible life process by which new protoplasm is added to increase the size and weight of an organism is termed",
-    "options": [
-      "Anabolism",
-      "Catabolism",
-      "Growth",
-      "Development"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "If an organism obtains its food by means of haustoria, it is said to be",
-    "options": [
-      "Holophytic",
-      "Heterophytic",
-      "Saprophytic",
-      "Parasitic"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The main waste products formed in plants are",
-    "options": [
-      "Alkaloids, tannins and resins",
-      "Water, alkaloids and carbon dioxide",
-      "Oxygen, carbon dioxide and alkaloids",
-      "Water, carbon dioxide and oxygen"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "In the mammalian respiratory system, exchange of gases occurs in the",
-    "options": [
-      "Lungs",
-      "Bronchi",
-      "Bronchioles",
-      "Alveoli"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "If the phloem of a healthy plant is killed by heat treatment, the",
-    "options": [
-      "Upward movement of salts will cease",
-      "Food manufactured in the leaves will accumulate",
-      "Whole plant will die immediately",
-      "Leaves of the plant will become yellow"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "If an animal has a diastema, it would not possess",
-    "options": [
-      "Incisors",
-      "Canines",
-      "Premolars",
-      "Molars"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The major function of the swim bladder in fishes is",
-    "options": [
-      "Breathing",
-      "Buoyancy",
-      "Swimming",
-      "Diving"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Insects and millipedes have many features in common except",
-    "options": [
-      "Jointed appendages",
-      "Compound eyes",
-      "Segmental body",
-      "Exoskeleton"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "What is the function of trichocysts in Paramecium?",
-    "options": [
-      "Movement",
-      "Defence",
-      "Excretion",
-      "Reproduction"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The sum of the angles of a regular polygon is 2520°. How many sides does the polygon have?",
-    "options": [
-      "20",
-      "18",
-      "15",
-      "16"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Calculate the surface area of a sphere of radius 7 cm. Take π = 22/7.",
-    "options": [
-      "86 cm²",
-      "154 cm²",
-      "616 cm²",
-      "143 cm²"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following statements is not true of viruses?",
-    "options": [
-      "They are microorganisms",
-      "They are smaller than bacteria",
-      "They can be seen with an ordinary light microscope",
-      "They cause polio and smallpox"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The digestive enzyme that coagulates proteins in milk is",
-    "options": [
-      "Rennin",
-      "Ptyalin",
-      "Pepsin",
-      "Trypsin"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Osmic acid boiled with a solution of a food substance gave a black precipitate. This indicates the presence of",
-    "options": [
-      "Proteins",
-      "Fats and oils",
-      "Amino acids",
-      "Starch"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Members of the phylum Protozoa use the contractile vacuole to",
-    "options": [
-      "Remove excess food",
-      "Move",
-      "Remove excess water",
-      "Digest food"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The main function of the petal of a flower is to",
-    "options": [
-      "Attract pollination agents",
-      "Protect the flower while still in bud",
-      "Serve as a landing stage for insects",
-      "Protect inner parts from desiccation"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "In one and a half hours, the minute hand of a clock rotates through an angle of",
-    "options": [
-      "90°",
-      "180°",
-      "540°",
-      "640°"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A group of children received the following scores in a reading test: 35, 35, 26, 26, 29, 29, 12, 25, 25, 25, 25, 17. What was the median score?",
-    "options": [
-      "29",
-      "26",
-      "23",
-      "25"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "By selling an article for N4,500, a man makes a profit of 8%. For how much should he have sold it in order to make a profit of 32%?",
-    "options": [
-      "N180.00",
-      "N5,900.00",
-      "N5,500.00",
-      "N5,800.00"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Seven pupils of average age 12 years leave a class of 25 pupils whose average age is 13 years. What is the average age of the pupils now in the class?",
-    "options": [
-      "13 years",
-      "13 years 5 months",
-      "13 years 3 months",
-      "11 years"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "A schoolgirl spends 1/4 of her pocket money on books and 1/3 on dresses. What fraction remains?",
-    "options": [
-      "5/6",
-      "5/12",
-      "7/12",
-      "1/6"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Each interior angle of a regular polygon is 108°. How many sides has it?",
-    "options": [
-      "5",
-      "7",
-      "9",
-      "14"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Find, correct to two decimal places, the mean of 9, 13, 16, 17, 23 and 24.",
-    "options": [
-      "23.00",
-      "17.29",
-      "16.50",
-      "16.33"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A boy walked 800 m in 20 minutes. Calculate his average speed in km per hour.",
-    "options": [
-      "2.4 km per hour",
-      "4.0 km per hour",
-      "16 km per hour",
-      "24 km per hour"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The sides of two cubes are in the ratio 2:5. What is the ratio of their volumes?",
-    "options": [
-      "4:5",
-      "8:15",
-      "6:125",
-      "8:125"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Where is food stored in a yam plant?",
-    "options": [
-      "Stem",
-      "Bud",
-      "Adventitious root",
-      "Tap root"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Growing yam tendrils climb for support. This growth response is",
-    "options": [
-      "Haptotropism",
-      "Geotropism",
-      "Hydrotropism",
-      "Chemotropism"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The functional unit of a mammalian kidney is the",
-    "options": [
-      "Malpighian capsule",
-      "Glomerulus",
-      "Ureter",
-      "Nephron"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The glottis is the opening which leads to the",
-    "options": [
-      "Oesophagus",
-      "Larynx",
-      "Mouth",
-      "Pharynx"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following food substances is digested in the stomach?",
-    "options": [
-      "Carbohydrates",
-      "Fats and oils",
-      "Fats and proteins",
-      "Carbohydrates and fats"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Deamination is the process during which",
-    "options": [
-      "Excess amino acid is broken down into ammonia and a keto-acid",
-      "Fats and oils are converted into an emulsion for absorption",
-      "Excess amino acid is converted into proteins",
-      "Excess glucose is converted and stored as glycogen in the liver"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which of the following is not classified as a terrestrial habitat?",
-    "options": [
-      "Forest",
-      "Guinea savannah",
-      "Desert",
-      "Littoral zone"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The relationship between a herbivore and the bacteria which live in its caecum is known as",
-    "options": [
-      "Parasitism",
-      "Symbiosis",
-      "Commensalism",
-      "Saprophytism"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "During blood transfusion, agglutination may occur as a result of the reaction between",
-    "options": [
-      "Similar antigens and antibodies",
-      "Contrasting antigens and antibodies",
-      "Two different antigens",
-      "Two different antibodies"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The brain and the spinal cord make up the",
-    "options": [
-      "Autonomic nervous system",
-      "Sympathetic nervous system",
-      "Central nervous system",
-      "Parasympathetic nervous system"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Auxins are produced mainly in the",
-    "options": [
-      "Petiole of leaves",
-      "Apical regions of roots and shoots",
-      "Epidermis of roots and shoots",
-      "Parenchyma of roots and shoots"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The pituitary gland is called the master gland because",
-    "options": [
-      "It is located in the brain",
-      "Its secretions are more numerous than those of any other gland",
-      "Its secretions control other glands",
-      "It regulates muscular movements"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The pigment in the Malpighian layer responsible for skin coloration is known as",
-    "options": [
-      "Haemoglobin",
-      "Melanin",
-      "Haemocyanin",
-      "Haemoerythrin"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following is not an evidence of evolution?",
-    "options": [
-      "Fossil",
-      "Anatomy",
-      "Embryology",
-      "Behaviour"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Which of the following is not true about gene mutation?",
-    "options": [
-      "It introduces new traits into a population",
-      "It causes changes in DNA",
-      "It always affects the chromosome number",
-      "It is a source of new genes"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Species can be defined as a group of organisms that",
-    "options": [
-      "Resemble each other and live in the same habitat",
-      "Are of a common origin and are always found together",
-      "Resemble each other and can interbreed freely",
-      "Resemble each other and occupy the same niche"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The change in colour of the chameleon serves as a means of",
-    "options": [
-      "Attraction to the opposite sex",
-      "Repulsion of the enemy",
-      "Camouflage from a predator",
-      "Production of a variety of skin pigments"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Increasing specialization of structure and function among animals of the same class or order for survival in new and different environments is called",
-    "options": [
-      "Adaptive radiation",
-      "Homology",
-      "Phylogeny",
-      "Ontogeny"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The haploid number of chromosomes in man is",
-    "options": [
-      "48",
-      "46",
-      "24",
-      "23"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A cylinder of base radius 4 cm is open at one end. If the ratio of the area of its base to that of its curved surface is 1:4, calculate the height of the cylinder.",
-    "options": [
-      "1 cm",
-      "2 cm",
-      "4 cm",
-      "8 cm"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Which of the following crystals has particles held by van der Waals forces only?",
-    "options": [
-      "Sodium chloride",
-      "Ice",
-      "Diamond",
-      "Iodine"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Hydrogen is used for the following except",
-    "options": [
-      "Manufacture of ammonia",
-      "Synthesis of hydrochloric acid",
-      "Extinguishing fire",
-      "Manufacture of margarine"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Under high pressure, real gases do not obey gas laws because their molecules",
-    "options": [
-      "Have become more energetic",
-      "Have become less energetic",
-      "Have become smaller in size",
-      "Decompose into atoms"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which of the following silver halides is readily soluble in ammonium hydroxide?",
-    "options": [
-      "AgI",
-      "AgBr",
-      "AgCl",
-      "AgF"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Hardening of an oil may be achieved by",
-    "options": [
-      "Boiling the oil with water",
-      "Boiling the oil with a catalyst",
-      "Treating the oil with hydrogen and a catalyst",
-      "Distilling the oil under reduced pressure"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Starch can be converted to ethyl alcohol by",
-    "options": [
-      "Distillation",
-      "Fermentation",
-      "Cracking",
-      "Isomerization"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The oxidation state of manganese in potassium permanganate is",
-    "options": [
-      "+5",
-      "+3",
-      "+7",
-      "+2"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following substances are all made by the process of polymerization?",
-    "options": [
-      "Nylon and soap",
-      "Ethanoic acid, margarine and ethanol",
-      "Nylon and artificial rubber",
-      "Nylon and margarine"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Zinc oxide is a",
-    "options": [
-      "Basic oxide",
-      "Acidic oxide",
-      "Amphoteric oxide",
-      "Neutral oxide"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "When sodium chloride and metallic sodium are each dissolved in water",
-    "options": [
-      "Both processes are endothermic",
-      "Both processes are exothermic",
-      "The dissolution of metallic sodium is exothermic",
-      "The dissolution of metallic sodium is endothermic"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The oxidation state of chlorine in potassium chlorate is",
-    "options": [
-      "+1",
-      "+2",
-      "+3",
-      "+5"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The nucleus of an atom contains",
-    "options": [
-      "Protons only",
-      "Neutrons only",
-      "Protons and neutrons",
-      "Neutrons and electrons"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following is not present in the nucleus of a cell?",
-    "options": [
-      "Chromosomes",
-      "Nucleolus",
-      "Mitochondria",
-      "Genes"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "In aerobic respiration, oxidative phosphorylation takes place in the",
-    "options": [
-      "Cytoplasm",
-      "Mitochondria",
-      "Lysosome",
-      "Ribosomes"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The ability of organisms to maintain a constant internal environment is known as",
-    "options": [
-      "Dieresis",
-      "Endosmosis",
-      "Plasmolysis",
-      "Homeostasis"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The bicuspid valve is located between the",
-    "options": [
-      "Left auricle and left ventricle",
-      "Aorta and the left ventricle",
-      "Superior vena cava and inferior vena cava",
-      "Right auricle and right ventricle"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The pulmonary artery carries",
-    "options": [
-      "Oxygenated blood from the right ventricle to the lungs",
-      "Deoxygenated blood from the left ventricle to the right auricle",
-      "Deoxygenated blood from the right ventricle to the lungs",
-      "Oxygenated blood from the lungs to the right auricle"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which organ is responsible for controlling body temperature regulation and water balance in mammals?",
-    "options": [
-      "Kidney",
-      "Hypothalamus",
-      "Parathyroid",
-      "Adrenal"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "What is the cost of running five 60 W lamps for 10 hours if electrical energy costs 2 kobo per kWh?",
-    "options": [
-      "N0.65",
-      "N0.13",
-      "N3.90",
-      "N1.30"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following is NOT a fundamental SI unit?",
-    "options": [
-      "Metre",
-      "Kelvin",
-      "Ampere",
-      "Radian"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A simple pendulum with a period of 2.0 s has its length doubled. Its new period is approximately",
-    "options": [
-      "1.00 s",
-      "2.83 s",
-      "2.00 s",
-      "0.35 s"
-    ],
-    "answer": 1
-  },
-{
-    "question": "Which of the following phenomena cannot be explained by the molecular theory of matter?",
-    "options": [
-      "Expansion",
-      "Conduction",
-      "Radiation",
-      "Evaporation"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "In a gas experiment, pressure is plotted against the reciprocal of volume at constant temperature. The unit of the slope of the resulting curve is",
-    "options": [
-      "Force",
-      "Force/m",
-      "Work",
-      "Energy/m²"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Water shows anomalous behaviour",
-    "options": [
-      "Below 0°C",
-      "Between 0°C and 4°C",
-      "At exactly 4°C",
-      "Above 100°C"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "A heavy object is suspended from a string and lowered into water so that it is completely submerged. The object appears lighter because",
-    "options": [
-      "The density of water is less than that of the object",
-      "The pressure is low just below the water surface",
-      "It experiences an upthrust",
-      "The tension in the string neutralizes part of the weight"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Which of the following is a derived unit?",
-    "options": [
-      "Kilogram",
-      "Metre",
-      "Kelvin",
-      "Newton"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "A dentist obtains a linear magnification of 4 of a hole in a tooth by placing a concave mirror at a distance of 2.0 cm from the tooth. The radius of curvature of the mirror is approximately",
-    "options": [
-      "5.3 cm",
-      "3.2 cm",
-      "2.0 cm",
-      "1.5 cm"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "What is the effect of increasing the size of the hole of a pin-hole camera on the image?",
-    "options": [
-      "It gives a blurred image",
-      "It corrects for chromatic aberration",
-      "It magnifies the image",
-      "It brings the image into sharper focus"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The mechanical advantage of an inclined plane depends on",
-    "options": [
-      "Its length",
-      "Its height",
-      "The ratio of its length to its height",
-      "The product of its length and height"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A man walks 8 km north and then 5 km in a direction 60° east of north. Find the distance from his starting point.",
-    "options": [
-      "11.36 km",
-      "13.00 km",
-      "12.36 km",
-      "14.30 km"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Glucose reduces Fehling's solution on warming to form",
-    "options": [
-      "Copper(I) oxide",
-      "Copper(II) oxide",
-      "Copper(I) chloride",
-      "Copper(II) hydroxide"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Which of the following metals are extracted by the electrolytic method except",
-    "options": [
-      "Potassium",
-      "Calcium",
-      "Tin",
-      "Magnesium"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Nuclear reactions can be used in the following except",
-    "options": [
-      "Gauging the thickness of objects",
-      "Making atomic bombs",
-      "Curing cancer",
-      "Purifying water"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "To what temperature must a gas be raised from 273 K in order to double both its volume and pressure?",
-    "options": [
-      "298 K",
-      "300 K",
-      "546 K",
-      "1092 K"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Which of the following is not a direct petroleum product?",
-    "options": [
-      "Ethanol",
-      "Petrol",
-      "Methane",
-      "Vaseline"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Since there were no further comments, the Chairman called for the ______ of the minutes of the last meeting.",
-    "options": [
-      "Objection",
-      "Correction",
-      "Resolution",
-      "Adoption"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "There was a ten-minute ______ during the stage performance of the play.",
-    "options": [
-      "Interim",
-      "Interplay",
-      "Interlude",
-      "Intercession"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The judge restrained the landlord from ______ the tenant.",
-    "options": [
-      "Ejecting",
-      "Sacking",
-      "Dismissing",
-      "Attacking"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The soldiers pledged their ______ loyalty to their commander.",
-    "options": [
-      "Divided",
-      "Unalloyed",
-      "Remarkable",
-      "Enormous"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Many children are suffering from ______ because of poor feeding.",
-    "options": [
-      "Meningitis",
-      "Maltreatment",
-      "Hepatitis",
-      "Malnutrition"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The elders advised the priest to confine himself to his ______ duties.",
-    "options": [
-      "Sacrilegious",
-      "Pastoral",
-      "Angelic",
-      "Divine"
-    ],
-    "answer": 1
-  },
-{
-    "question": "The audience gave the actor a standing ______ for his beautiful performance.",
-    "options": [
-      "Proclamation",
-      "Ovation",
-      "Clapping",
-      "Reward"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "If the customer fails to honour his pledge again, his ______ will surely be in doubt.",
-    "options": [
-      "Responsibility",
-      "Validity",
-      "Credulity",
-      "Credibility"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The judge warned that he would not tolerate any interruption of the ______ of the court.",
-    "options": [
-      "Proceeds",
-      "Deliberations",
-      "Proceedings",
-      "Arguments"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "There is no doubt that pride is less desirable a quality than",
-    "options": [
-      "Arrogance",
-      "Honesty",
-      "Efficiency",
-      "Humility"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Few people prefer the rural to the modern ______ areas.",
-    "options": [
-      "Urban",
-      "Pastoral",
-      "Rustic",
-      "Traditional"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Dan is quite refined in his manners but his colleague is rather",
-    "options": [
-      "Arrogant",
-      "Crude",
-      "Cultured",
-      "Unskillful"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Instead of helping to preserve our culture, the youth engage in activities that ______ it.",
-    "options": [
-      "Denounce",
-      "Alter",
-      "Conserve",
-      "Destroy"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "We should regard donations as ______ and not compulsory.",
-    "options": [
-      "Mandatory",
-      "Necessary",
-      "Voluntary",
-      "Obligatory"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The affluence of the politicians contrasts with the ______ of the masses.",
-    "options": [
-      "Poverty",
-      "Paucity",
-      "Misery",
-      "Suffering"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The importation of rice is permitted while that of wheat is",
-    "options": [
-      "Allowed",
-      "Suspended",
-      "Inhibited",
-      "Prohibited"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The goal scored in the second half of the match lifted the team from the agony of defeat to the ______ of victory.",
-    "options": [
-      "Hope",
-      "Celebration",
-      "Ceremony",
-      "Ecstasy"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "One species of the animal has gone into extinction while the other is still in",
-    "options": [
-      "Antiquity",
-      "Oblivion",
-      "Existence",
-      "Irrelevance"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The council ratified the controversial recommendation which we thought would be",
-    "options": [
-      "Refuted",
-      "Rejected",
-      "Authenticated",
-      "Corroborated"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He was sent to the Remand Home in the hope that the place would ______ him.",
-    "options": [
-      "Amend",
-      "Improve",
-      "Reform",
-      "Remand"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Ngozi is prepared for a ______ with her opponent following her defeat last season.",
-    "options": [
-      "Show-off",
-      "Show-down",
-      "Show-out",
-      "Show-up"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The President rejected the bill and withheld his",
-    "options": [
-      "Accent",
-      "Assent",
-      "Access",
-      "Ascent"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The dark continent was an ______ for Africa.",
-    "options": [
-      "Abuse",
-      "Enigma",
-      "Eclectic",
-      "Epithet"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Which of the following metals cannot replace hydrogen from water or steam?",
-    "options": [
-      "Sodium",
-      "Magnesium",
-      "Iron",
-      "Calcium",
-      "Copper"
-    ],
-    "answer": 4
-  },
-  {
-    "question": "Which one of the following changes is physical?",
-    "options": [
-      "Adding iron filings to aerated water",
-      "Adding sodium metal to water",
-      "Cooling a solution of iron(II) sulphate to obtain the hydrate salt",
-      "Cooling water to obtain ice",
-      "Burning domestic gas for cooking"
-    ],
-    "answer": 3
-  },
-{
-    "question": "0.1 Faraday of electricity was passed through a solution of copper(II) sulphate. The maximum weight of copper deposited on the cathode would be (Cu = 64).",
-    "options": [
-      "64.0 g",
-      "32.0 g",
-      "16.0 g",
-      "6.4 g",
-      "3.2 g"
-    ],
-    "answer": 4
-  },
-  {
-    "question": "Bronze is an alloy of",
-    "options": [
-      "Copper, zinc and nickel",
-      "Aluminium and copper",
-      "Copper and zinc",
-      "Tin and zinc",
-      "Tin and copper"
-    ],
-    "answer": 4
-  },
-  {
-    "question": "Starch can be converted to ethyl alcohol by",
-    "options": [
-      "Distillation",
-      "Fermentation",
-      "Isomerization",
-      "Cracking",
-      "Cooking"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Pick out the correct statement.",
-    "options": [
-      "Zinc heated to redness reacts with steam to give oxygen and zinc oxide",
-      "Zinc heated to redness reacts with steam to give oxygen and hydrogen",
-      "Zinc does not react with hot or cold water",
-      "Zinc reacts with hot water to form zinc oxide and hydrogen",
-      "Zinc reacts very easily with cold water to give zinc oxide and hydrogen"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Chlorine, bromine and iodine resemble each other in that all",
-    "options": [
-      "Dissolve in alkalis",
-      "React violently with hydrogen without heating",
-      "Displace each other from solutions of their salts",
-      "Are gases",
-      "Are liquids"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "When air is compressed",
-    "options": [
-      "Its density decreases",
-      "It solidifies",
-      "Its temperature decreases",
-      "Its temperature increases",
-      "Its temperature remains unchanged"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The ingenious scheme of the robber broke down because of the efficiency of the police officer. Ingenious here means",
-    "options": [
-      "Suspicious",
-      "Ambitious",
-      "Deceitful",
-      "Clever",
-      "Stupid"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Be careful; we are approaching the crossroads.",
-    "options": [
-      "Look up",
-      "Watch out",
-      "Look out",
-      "Hold up",
-      "Look"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "He took exception to Njoku's remark.",
-    "options": [
-      "Was delighted",
-      "Was excited by",
-      "Got demoralized by",
-      "Objected to",
-      "Was perplexed by"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "For millions of years, the world's resources have remained boundless.",
-    "options": [
-      "Unlimited",
-      "Scarce",
-      "Indomitable",
-      "Available",
-      "Limited"
-    ],
-    "answer": 4
-  },
-  {
-    "question": "The president took exception to the ignoble role the young man played in the matter.",
-    "options": [
-      "Honourable",
-      "Embarrassing",
-      "Dishonourable",
-      "Extraordinary",
-      "Dishonest"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "He accepted a mundane task without hesitation.",
-    "options": [
-      "Great",
-      "Lowly",
-      "Menial",
-      "Moderate",
-      "Ordinary"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "In a sentence, there must always be concord between a subject and its verb.",
-    "options": [
-      "Breath",
-      "Departure",
-      "Disagreement",
-      "Dispute",
-      "Alliance"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The lecturer was merely obfuscating the issue with his endless examples.",
-    "options": [
-      "Complicating",
-      "Clarifying",
-      "Confusing",
-      "Summarizing",
-      "Boring"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "My shoes are worn out; I must see my",
-    "options": [
-      "Grocer",
-      "Tanner",
-      "Cobbler",
-      "Hosier",
-      "Shoe-maker"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "A 90-year-old woman was attacked by a group of bandits.",
-    "options": [
-      "A 90-years",
-      "A 90-year old",
-      "A 90 year-old",
-      "90-year old",
-      "90-years old"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "She has been here ______ the past three weeks.",
-    "options": [
-      "Since",
-      "For",
-      "From",
-      "In",
-      "During"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Before mechanization, workers ______ water out of fabrics with their hands.",
-    "options": [
-      "Wring",
-      "Wrung",
-      "Wrang",
-      "Wringed",
-      "Wrong"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Three quarters of the physics class ______ dramatically.",
-    "options": [
-      "Improve",
-      "Improves",
-      "Are improving",
-      "Is improving",
-      "Is improved"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Eze is contemptuous ______ dishonest people.",
-    "options": [
-      "To",
-      "At",
-      "For",
-      "Of",
-      "From"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "The plaintiff ______ the court to restrain the defendants from further action.",
-    "options": [
-      "Asked",
-      "Begged",
-      "Demanded of",
-      "Prayed",
-      "Forced"
-    ],
-    "answer": 3
-  },
-  {
-    "question": "Nneka is suffering from the consequences of alienation.",
-    "options": [
-      "Confinement",
-      "Isolation",
-      "Enclosure",
-      "Imprisonment"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "The terms of the contract struck in my throat.",
-    "options": [
-      "Were beyond me",
-      "Were not clear",
-      "Were ambiguous",
-      "Became obsolete"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "He was asked to give ______ examples to appear convincing.",
-    "options": [
-      "Concrete",
-      "Rigid",
-      "Cogent",
-      "Many"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Some children mimic their teachers.",
-    "options": [
-      "Imitate",
-      "Mime",
-      "Ridicule",
-      "Tease"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "He works long hours collecting trash to eke out a livelihood.",
-    "options": [
-      "Try a living",
-      "Struggle for a living",
-      "Make a living",
-      "Carve out a living"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "Everybody complained of a lean harvest last year.",
-    "options": [
-      "Surplus",
-      "Abundant",
-      "Poor",
-      "Thin"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "He is modest in his demands.",
-    "options": [
-      "Honest",
-      "Bogus",
-      "Extravagant",
-      "Humble"
-    ],
-    "answer": 3
-  },
-{
-    "question": "The patient disregarded the advice of the doctor.",
-    "options": [
-      "Ignored",
-      "Disobeyed",
-      "Questioned",
-      "Respected"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "The newly elected leader has pledged to ensure a better life for the citizens.",
-    "options": [
-      "Vowed",
-      "Agreed",
-      "Undertaken",
-      "Undertaking"
-    ],
-    "answer": 0
-  },
-  {
-    "question": "Statements are revered for their objectivity.",
-    "options": [
-      "Referred",
-      "Respected",
-      "Remembered",
-      "Rejected"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He has been advised to keep his head, the confusion notwithstanding.",
-    "options": [
-      "Avoid being beaten or insulted",
-      "Keep calm",
-      "Save his head",
-      "Prevent being beheaded"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "Tunde always puts his shoulder to the wheel.",
-    "options": [
-      "Sits with his shoulder straight when driving",
-      "Works energetically at the task in hand",
-      "Performs tasks assigned to him grudgingly",
-      "Holds the steering wheel firmly when driving"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He reneged on the agreement between him and his employees.",
-    "options": [
-      "Kept",
-      "Failed to keep",
-      "Failed to approve",
-      "Failed to sign"
-    ],
-    "answer": 1
-  },
-  {
-    "question": "He is credulous.",
-    "options": [
-      "Credible",
-      "Creditable",
-      "Gullible",
-      "Fallible"
-    ],
-    "answer": 2
-  },
-  {
-    "question": "The company has gone under.",
-    "options": [
-      "Suffered some losses",
-      "Broken up",
-      "Become broke",
-      "Become bankrupt"
-    ],
-    "answer": 3
-  }
-];
-
-const quiz=document.getElementById("quiz");
-
-questions.forEach((q,index)=>{
-
-const div=document.createElement("div");
-
-div.className="question";
-
-let html=`<h3>${index+1}. ${q.question}</h3>`;
-
-q.options.forEach((option,i)=>{
-
-html+=`
-<label>
-<input type="radio" name="q${index}" value="${i}">
-${option}
-</label><br>
-`;
-
-});
-
-div.innerHTML=html;
-
-quiz.appendChild(div);
-
-});
-
-function getGrade(percent){
-
-if(percent>=81) return "A";
-if(percent>=71) return "B";
-if(percent>=61) return "C";
-if(percent>=51) return "D";
-
-return "F";
-
-}
-
-async function submitQuiz(){
-
-let score=0;
-
-questions.forEach((q,index)=>{
-
-const selected=document.querySelector(`input[name="q${index}"]:checked`);
-
-const options=document.querySelectorAll(`input[name="q${index}"]`);
-
-options.forEach(opt=>{
-
-opt.parentElement.classList.remove("correct","wrong");
-
-});
-
-if(selected && Number(selected.value)===q.answer){
-
-score++;
-
-selected.parentElement.classList.add("correct");
-
-}else{
-
-if(selected){
-
-selected.parentElement.classList.add("wrong");
-
-}
-
-options[q.answer].parentElement.classList.add("correct");
-
-}
-
-});
-
-const percentage=Math.round(score/questions.length*100);
-
-const grade=getGrade(percentage);
-
-document.getElementById("result").innerHTML=`
-Score: ${score}/${questions.length}<br>
-Percentage: ${percentage}%<br>
-Grade: ${grade}
-`;
-
-const name=document.getElementById("studentName").value;
-
-const className=document.getElementById("studentClass").value;
-
-try{
-
-const response=await fetch("/save-result",{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({
-
-name,
-className,
-score,
-percentage,
-grade
-
-})
-
-});
-
-const data=await response.json();
-
-alert(data.message);
-
-}catch(err){
-
-alert("Unable to save result.");
-
-console.log(err);
-
-}
-
-}
-
-let timeLeft=60*60;
-
-const timer=setInterval(()=>{
-
-const minutes=Math.floor(timeLeft/60);
-
-const seconds=timeLeft%60;
-
-document.getElementById("timer").textContent=
-`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
-
-timeLeft--;
-
-if(timeLeft<0){
-
-clearInterval(timer);
-
-alert("Time is up!");
-
-submitQuiz();
-
-}
-
-},1000);
-
-</script>
-
+<body class="font-sans antialiased min-h-screen py-8">
+  <main class="max-w-4xl mx-auto p-6 space-y-6">
+    <!-- App Title -->
+    <header class="text-center pb-2">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        Handwriting Mastery Studio
+      </h1>
+    </header>
+
+    <!-- Section 2: Writing Sample (Only) -->
+    <section class="studio-card rounded-2xl p-6 space-y-4">
+      <h2 class="text-base font-semibold text-slate-800">Writing Sample</h2>
+      <div
+        id="sampleContainer"
+        class="w-full rounded-xl overflow-hidden border border-slate-200 bg-[#fffef9]"
+      >
+        <canvas id="sampleCanvas" class="w-full block"></canvas>
+      </div>
+    </section>
+
+    <!-- Section 3: Your Handwriting Photo (Upload Button & Raw Photo Only) -->
+    <section class="studio-card rounded-2xl p-6 space-y-4">
+      <h2 class="text-base font-semibold text-slate-800">Your Handwriting Photo</h2>
+      <div>
+        <button
+          id="uploadBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          Upload Picture
+        </button>
+        <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <div class="w-full min-h-[220px] rounded-xl border border-dashed border-slate-300 bg-slate-50 overflow-hidden flex items-center justify-center">
+        <span id="rawPlaceholder" class="text-sm text-slate-400 px-4 text-center">
+          No photo uploaded yet. Click "Upload Picture" to preview your raw photo here.
+        </span>
+        <img
+          id="rawPhotoImg"
+          alt="Uploaded handwriting preview"
+          class="hidden w-full h-auto max-h-[520px] object-contain"
+        />
+      </div>
+    </section>
+
+    <!-- Section 4: Score & Analysis (Button & Overall Score Chart Only) -->
+    <section class="studio-card rounded-2xl p-6 flex flex-col items-center gap-6">
+      <h2 class="text-base font-semibold text-slate-800 self-start">Score &amp; Analysis</h2>
+
+      <div class="flex flex-col items-center gap-2">
+        <button
+          id="scoreBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 bg-indigo-700 hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold px-7 py-3 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Score My Handwriting
+        </button>
+        <p id="scoreHint" class="hidden text-xs font-medium text-amber-600 text-center">
+          Please upload a photo of your handwriting first.
+        </p>
+      </div>
+
+      <!-- Overall Score Circular SVG Gauge -->
+      <div class="relative w-48 h-48 flex items-center justify-center">
+        <svg class="w-48 h-48 -rotate-90" viewBox="0 0 120 120" aria-label="Overall Score Chart">
+          <circle cx="60" cy="60" r="52" stroke="#e2e8f0" stroke-width="10" fill="none" />
+          <circle
+            id="scoreRing"
+            cx="60"
+            cy="60"
+            r="52"
+            stroke="#4338ca"
+            stroke-width="10"
+            stroke-linecap="round"
+            fill="none"
+            stroke-dasharray="326.72"
+            stroke-dashoffset="326.72"
+            style="transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;"
+          />
+        </svg>
+        <span id="scoreValue" class="absolute text-4xl font-bold tracking-tight text-slate-900">0%</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+
+      // Pool of natural, inspiring 150-word English passages
+      const PASSAGES_150 = [
+        'Every quiet morning invites us to slow down, breathe deeply, and shape thoughtful words across crisp ruled paper. When a fountain pen glides smoothly beneath steady fingers, ordinary sentences become timeless expressions of patience, rhythm, and personal grace. Good handwriting does not require rushed speed or rigid perfection; rather, it flourishes through calm attention to balanced curves, gentle spacing, and consistent slant. Notice how every rising loop connects softly to the next letter, guiding the reader effortlessly from margin to margin across the page. As sunlight warms the wooden desk and silence settles around the room, practice turns into a peaceful daily ritual that trains both hand and mind. Take your time with each stroke, keep your wrist relaxed, and let every rounded letter rest lightly upon the baseline. With steady repetition and quiet care, simple ink transforms into clear, harmonious, and enduring cursive beauty.',
+        'Learning to write beautifully is a gentle conversation between patience and motion. Each morning offers a fresh page where hurried thoughts can slow down into graceful, deliberate lines. When your fingers rest comfortably around the pen, allow the rhythm of your breathing to guide every curve and connecting stroke. Even spacing between letters gives your words room to shine, while consistent height brings calm harmony to the entire paragraph. Do not rush toward the end of a sentence; instead, appreciate the small loops, soft ascenders, and balanced descenders that give handwriting its quiet charm. Over time, daily practice shapes not only clearer letters on paper, but also a steadier, more observant mind. Enjoy this peaceful craft without pressure or comparison, celebrating subtle improvements in every line you create. With dedication and warmth, your ordinary notes become thoughtful pieces of timeless personal art.',
+        'True craftsmanship always begins with small, faithful habits performed with quiet joy. Across centuries, writers and artists have treasured the simple pleasure of ink meeting textured paper. Unlike fleeting digital messages, handwritten pages carry the gentle warmth of human presence, recording both the message and the calm rhythm of the moment it was written. As you practice today, keep your shoulders relaxed and let the pen float lightly across the ruled lines. Focus on connecting each letter with fluid motion, giving every rounded vowel an open shape and steady baseline. Whenever a line feels uneven, simply smile, reset your posture, and begin the next word with renewed clarity. Great handwriting grows steadily through patient curiosity rather than rigid perfection. Let every word flow naturally from left to right, turning a quiet blank page into a clear, graceful reflection of calm focus.'
+      ];
+
+      const state = {
+        passage: PASSAGES_150[Math.floor(Math.random() * PASSAGES_150.length)],
+        uploadedImg: null,
+      };
+
+      // Word wrap helper for canvas
+      function wrapText(ctx, text, maxW) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = '';
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width > maxW && current) {
+            lines.push(current);
+            current = word;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      // Render ruled-notebook canvas with the random 150-word passage
+      function renderSampleCanvas(targetCanvas = $('sampleCanvas'), opts = {}) {
+        const {
+          includePaper = true,
+          inkColor = '#1e3a5f',
+          fixedWidth = null,
+        } = opts;
+
+        const containerW = fixedWidth || Math.max(300, Math.floor($('sampleContainer').clientWidth || 760));
+        const dpr = fixedWidth ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        const fontSize = containerW < 480 ? 22 : 26;
+        const lineHeight = Math.round(fontSize * 1.65);
+        const leftMargin = includePaper ? 52 : 28;
+        const rightPad = 28;
+        const topPad = 40;
+        const bottomPad = 36;
+
+        const ctx = targetCanvas.getContext('2d');
+        ctx.font = `600 ${fontSize}px "Dancing Script", cursive`;
+        const lines = wrapText(ctx, state.passage, Math.max(150, containerW - leftMargin - rightPad));
+        const totalLines = Math.max(6, lines.length);
+        const canvasHeight = topPad + totalLines * lineHeight + bottomPad;
+
+        targetCanvas.width = containerW * dpr;
+        targetCanvas.height = canvasHeight * dpr;
+        if (!fixedWidth) {
+          targetCanvas.style.height = `${canvasHeight}px`;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Paper background
+        ctx.fillStyle = includePaper ? '#fffef9' : '#ffffff';
+        ctx.fillRect(0, 0, containerW, canvasHeight);
+
+        if (includePaper) {
+          // Subtle blue ruled horizontal lines
+          ctx.strokeStyle = 'rgba(147, 197, 253, 0.5)';
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= totalLines; i++) {
+            const y = topPad + i * lineHeight;
+            ctx.beginPath();
+            ctx.moveTo(0, y + 0.5);
+            ctx.lineTo(containerW, y + 0.5);
+            ctx.stroke();
+          }
+
+          // Subtle red left margin line
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.55)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(leftMargin - 16, 0);
+          ctx.lineTo(leftMargin - 16, canvasHeight);
+          ctx.stroke();
+        }
+
+        // Draw cursive passage
+        ctx.font = `600 ${fontSize}px "Dancing Script", cursive`;
+        ctx.fillStyle = inkColor;
+        ctx.textBaseline = 'alphabetic';
+        lines.forEach((line, idx) => {
+          const y = topPad + (idx + 1) * lineHeight - Math.round(fontSize * 0.25);
+          ctx.fillText(line, leftMargin, y);
+        });
+      }
+
+      // Upload Picture trigger
+      $('uploadBtn').addEventListener('click', () => $('fileInput').click());
+
+      $('fileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.uploadedImg = img;
+            $('rawPhotoImg').src = ev.target.result;
+            $('rawPhotoImg').classList.remove('hidden');
+            $('rawPlaceholder').classList.add('hidden');
+            $('scoreHint').classList.add('hidden');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // --- Client-Side Computer Vision Comparison ---
+      function toBinaryInkMask(data, threshold = 165, contrast = 1.35) {
+        for (let i = 0; i < data.length; i += 4) {
+          let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          gray = (gray - 128) * contrast + 128;
+          const v = gray < threshold ? 0 : 255;
+          data[i] = v;
+          data[i + 1] = v;
+          data[i + 2] = v;
+          data[i + 3] = 255;
+        }
+      }
+
+      function getInkBoundingBox(canvas) {
+        const { width, height } = canvas;
+        const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+        let minX = width, minY = height, maxX = -1, maxY = -1;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            if (data[(y * width + x) * 4] < 128) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX === -1) return { x: 0, y: 0, w: width, h: height, empty: true };
+        const pad = 6;
+        minX = Math.max(0, minX - pad);
+        minY = Math.max(0, minY - pad);
+        maxX = Math.min(width - 1, maxX + pad);
+        maxY = Math.min(height - 1, maxY + pad);
+        return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, empty: false };
+      }
+
+      function normalizeCanvas(src, bbox, normW, normH) {
+        const out = document.createElement('canvas');
+        out.width = normW;
+        out.height = normH;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, normW, normH);
+        const scale = Math.min(normW / bbox.w, normH / bbox.h);
+        const dw = Math.round(bbox.w * scale);
+        const dh = Math.round(bbox.h * scale);
+        const dx = Math.round((normW - dw) / 2);
+        const dy = Math.round((normH - dh) / 2);
+        ctx.drawImage(src, bbox.x, bbox.y, bbox.w, bbox.h, dx, dy, dw, dh);
+        return out;
+      }
+
+      function pearsonCorrelation(a, b) {
+        const n = Math.min(a.length, b.length);
+        const meanA = a.reduce((s, v) => s + v, 0) / n;
+        const meanB = b.reduce((s, v) => s + v, 0) / n;
+        let num = 0, denA = 0, denB = 0;
+        for (let i = 0; i < n; i++) {
+          const da = a[i] - meanA;
+          const db = b[i] - meanB;
+          num += da * db;
+          denA += da * da;
+          denB += db * db;
+        }
+        const den = Math.sqrt(denA * denB);
+        return den === 0 ? 0 : Math.max(0, Math.min(1, (num / den + 1) / 2));
+      }
+
+      function computeBlendedScore(refNorm, userNorm) {
+        const W = refNorm.width;
+        const H = refNorm.height;
+        const rData = refNorm.getContext('2d').getImageData(0, 0, W, H).data;
+        const uData = userNorm.getContext('2d').getImageData(0, 0, W, H).data;
+
+        let rInk = 0, uInk = 0, intersection = 0;
+        const rProjX = new Array(W).fill(0);
+        const uProjX = new Array(W).fill(0);
+        const rProjY = new Array(H).fill(0);
+        const uProjY = new Array(H).fill(0);
+
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const idx = (y * W + x) * 4;
+            const isR = rData[idx] < 128;
+            const isU = uData[idx] < 128;
+            if (isR) { rInk++; rProjX[x]++; rProjY[y]++; }
+            if (isU) { uInk++; uProjX[x]++; uProjY[y]++; }
+            if (isR && isU) intersection++;
+          }
+        }
+
+        // 1. Stroke density & overlap
+        const dice = rInk + uInk === 0 ? 0 : (2 * intersection) / (rInk + uInk);
+        const densityRatio = Math.max(rInk, uInk) === 0 ? 0 : Math.min(rInk, uInk) / Math.max(rInk, uInk);
+        const strokeScore = Math.min(1, Math.pow(dice, 0.72) * 0.6 + densityRatio * 0.4);
+
+        // 2. Horizontal spacing rhythm
+        const horizScore = pearsonCorrelation(rProjX, uProjX);
+
+        // 3. Vertical projection / line alignment
+        const vertScore = pearsonCorrelation(rProjY, uProjY);
+
+        return Math.round(
+          Math.min(100, Math.max(0, (strokeScore * 0.4 + horizScore * 0.3 + vertScore * 0.3) * 100))
+        );
+      }
+
+      // Score button click
+      $('scoreBtn').addEventListener('click', () => {
+        if (!state.uploadedImg) {
+          $('scoreHint').textContent = 'Please upload a photo of your handwriting first.';
+          $('scoreHint').classList.remove('hidden');
+          return;
+        }
+        $('scoreHint').classList.add('hidden');
+
+        // Clean ideal sample mask
+        const refRaw = document.createElement('canvas');
+        renderSampleCanvas(refRaw, {
+          includePaper: false,
+          inkColor: '#000000',
+          fixedWidth: 720,
+        });
+        const rCtx = refRaw.getContext('2d');
+        const rImgData = rCtx.getImageData(0, 0, refRaw.width, refRaw.height);
+        toBinaryInkMask(rImgData.data, 180, 1.4);
+        rCtx.putImageData(rImgData, 0, 0);
+
+        // Clean uploaded photo mask internally
+        const img = state.uploadedImg;
+        const maxW = 720;
+        const scale = Math.min(1, maxW / img.width);
+        const userRaw = document.createElement('canvas');
+        userRaw.width = Math.max(1, Math.round(img.width * scale));
+        userRaw.height = Math.max(1, Math.round(img.height * scale));
+        const uCtx = userRaw.getContext('2d');
+        uCtx.drawImage(img, 0, 0, userRaw.width, userRaw.height);
+        const uImgData = uCtx.getImageData(0, 0, userRaw.width, userRaw.height);
+        toBinaryInkMask(uImgData.data, 165, 1.35);
+        uCtx.putImageData(uImgData, 0, 0);
+
+        const bboxRef = getInkBoundingBox(refRaw);
+        const bboxUser = getInkBoundingBox(userRaw);
+
+        if (bboxUser.empty) {
+          $('scoreHint').textContent = 'No handwriting ink detected. Please upload a clearer photo.';
+          $('scoreHint').classList.remove('hidden');
+          return;
+        }
+
+        const refNorm = normalizeCanvas(refRaw, bboxRef, 480, 260);
+        const userNorm = normalizeCanvas(userRaw, bboxUser, 480, 260);
+        const score = computeBlendedScore(refNorm, userNorm);
+
+        const circumference = 326.72;
+        const ring = $('scoreRing');
+        ring.style.strokeDashoffset = circumference - (score / 100) * circumference;
+        ring.style.stroke = score >= 80 ? '#059669' : score >= 60 ? '#4338ca' : '#d97706';
+        $('scoreValue').textContent = `${score}%`;
+      });
+
+      // Responsive redraw on resize
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => renderSampleCanvas(), 120);
+      });
+
+      // Initial render once Google Fonts load
+      window.addEventListener('load', () => {
+        if (document.fonts && document.fonts.load) {
+          document.fonts
+            .load('600 26px "Dancing Script"')
+            .then(() => renderSampleCanvas())
+            .catch(() => renderSampleCanvas());
+        } else {
+          renderSampleCanvas();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
